@@ -1,6 +1,8 @@
 #!/bin/bash
 
-source $HOME/.config/maddles/maddles.conf
+if [[ -f "$HOME/.config/maddles/maddles.conf" ]]; then
+    source $HOME/.config/maddles/maddles.conf;
+fi
 
 lowercase() {
     printf '%s' "$@" | tr '[:upper:]' '[:lower:]';
@@ -12,7 +14,9 @@ exc="${!#}"
 
 if [ ! -f "$(realpath -q "$exc")" ]; then
     echo "$(tput setaf 1)fatal: Executable does not exist or is missing$(tput sgr0)"
-    exit 1
+    exit 1;
+else
+	exc="$(realpath -q "$exc")";
 fi
 
 args=( "${@:1:$#-1}" )
@@ -72,10 +76,12 @@ if [[ -z "$name" ]]; then
 fi
 
 if [[ ! -z "$NoMove"  ]]; then
-    dump+=("Exec=$(realpath "$exc")")
+    dump+=("Exec=$exc")
 else
-    mkdir "$HOME/.local/share/applications/bin" 
-    mv "$(realpath "$exc")" "$HOME/.local/share/applications/bin"
+    if [[ ! -d "$HOME/.local/share/applications/bin" ]]; then
+        mkdir "$HOME/.local/share/applications/bin";
+    fi
+    mv "$exc" "$HOME/.local/share/applications/bin"
     chmod +x "$HOME/.local/share/applications/bin/${exc##*/}"
     dump+=("Exec=$HOME/.local/share/applications/bin/${exc##*/}")
 fi
