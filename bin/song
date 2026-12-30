@@ -133,5 +133,15 @@ if ! ffmpeg "${fargs[@]}"; then
 fi
 
 if [[ ! -z $API_URL ]] && ((noPush<1)); then
+    curl -X POST \
+        -H "Authorization: Bearer $AUTH_TOKEN" \
+        -F "file=@$filename" \
+        "$API_URL/song/add";
+fi
 
 
+if [[ ! -d "$MUSIC/$album" ]]; then
+    mkdir -p "$MUSIC/$album";
+fi
+
+mv "$filename" "$MUSIC/$album"
